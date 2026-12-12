@@ -704,9 +704,10 @@ function home(){
  ${searchBox(undefined,true)}${popular()}</div>
  <button class="motion round" data-btn="motion" aria-label="${paused?'播放':'暂停'}曲面动画">${motionBtn()}</button>
  </div></section>
- <div class="wrap home"><a href="#analyze" class="figEntry planEntry"><b>逐问选图</b><span>拖入题面，查看每个小问适合用什么图、放在哪、怎么画</span><strong>开始选图 ↗</strong></a>
+ <div class="wrap home">
  <section class="shortcuts" aria-label="资源入口">${groups.map((p,i)=>link(p,`<div><h2>${names[p]}${icon('ArrowUpRight',17)}</h2><p>${DATA[p].length} ${['篇优秀论文解析','道历年赛题','类通用解法','份实用指南'][i]}</p></div>${artwork(i)}`,'quick t'+i)).join('')}</section>
  <a href="#figures" class="figEntry">${icon('ChartNoAxesCombined',24)}<b>学术绘图库</b><span>按建模问题选图，查阅论文原图与国赛示例</span><strong>浏览 ${figures.length} 种图表 ↗</strong></a>
+ <a href="#analyze" class="figEntry planEntry"><b>逐问选图</b><span>拖入题面，查看每个小问适合用什么图、放在哪、怎么画</span><strong>开始选图 ↗</strong></a>
  <section><div class="sectionHead"><h2>${icon('ChartNoAxesCombined',24)}资源概览</h2>${link('papers','全部论文 '+icon('ArrowRight',16),'mutedLink')}</div>
  <div class="charts">
  <section class="panel"><h3>历年收录<span>共 ${years.length} 个年份</span></h3>${bars()}</section>
@@ -1260,7 +1261,7 @@ for(const evt of ['dragover','dragleave','drop'])document.addEventListener(evt,e
 
 function render(y=0){
  const [route,query]=location.hash.slice(1).split('?');
- page=Object.hasOwn(names,route)?route:'analyze';
+ page=Object.hasOwn(names,route)?route:'home';
  const p=new URLSearchParams(query);
  params=Object.fromEntries(p);
  for(let k of ['model','year','letter','type','contest'])if(p.has(k))params[k]=p.getAll(k);
