@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trace-origin · 数学建模资源库</title>
-<meta name="description" content="追溯本源团队整理的数学建模国赛论文解析、历年题目、解题思路与写作指南。">
+<meta name="description" content="追溯本源团队整理的数学建模国赛论文解析、历年题目、解题思路、写作指南与学术绘图库。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23539cff' d='M20 2 39 36H1L6 27H24L15 11Z'/%3E%3Cpath fill='%2362f2ff' d='M12 14 18 24H6Z'/%3E%3C/svg%3E">
 <style>*{box-sizing:border-box}
 :root{
@@ -303,6 +303,13 @@ address{font-size:13px;margin-top:auto;padding-top:12px;font-style:normal}
  .legend{width:47%}.ring{width:48%}
 }
 @media(max-width:370px){.legend{width:52%}.ring{width:43%}.legend a{gap:3px}.art{right:2%;width:22%}.quick{padding:10px 7px}.head .round{width:31px}}
+
+.figEntry,.figMeta,.figTitle{display:flex;align-items:center;gap:14px}.figEntry{border:1px solid var(--line);background:linear-gradient(115deg,var(--card),var(--raised));padding:16px 22px;border-radius:14px;margin-top:18px;flex-wrap:wrap}.figEntry b{font-size:18px}.figEntry svg,.figCard h2 svg,.figExplain span,.figMeta span,.figRef a{color:var(--brand)}.figEntry span,.figSub,.figCard p,.figExplain p,.figRef p{color:var(--secondary)}.figEntry strong{margin-left:auto;color:var(--brand);font-size:14px}.figGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.figCard{padding:15px 17px 19px;transition:border-color .18s}.figCard:hover,.figEntry:hover{border-color:var(--brand)}.figMeta{justify-content:space-between;margin-bottom:10px;font-size:14px}.figView{background:white;border-radius:9px;overflow:hidden;border:1px solid var(--line)}.figView svg{display:block;width:100%;height:auto}.figCard a{display:block}.figCard h2{margin:15px 0 5px;font-size:18px}.figCard p{font-size:14px}.figCard small{display:block;margin-top:14px;font-size:13px;color:var(--muted)}.figTitle{margin:18px 0 25px;flex-wrap:wrap}.figTitle .minor{margin-left:auto}.figDetail{display:grid;grid-template-columns:1.26fr 1fr;gap:24px;align-items:start}.figExplain,.figRef{padding:23px}.figRef{margin-top:20px;overflow-wrap:anywhere}.figRef p{margin:10px 0}.figRef a:hover{text-decoration:underline}.figExplain h2{margin-top:10px;font-size:21px}.figExplain h3{font-size:16px;margin:18px 0 3px}.figExplain .segments{margin-bottom:0}.figDetail .readActions{display:flex;margin:15px 0}.figSub{font-size:14px}.figrow{padding-right:60px}
+@media(min-width:801px) and (max-width:1180px){nav{gap:14px}.head{gap:10px}}
+@media(max-width:1090px){.figGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:850px){.figDetail{grid-template-columns:1fr}.figEntry span{display:none}}
+@media(max-width:680px){.figGrid{grid-template-columns:1fr}.figEntry{padding:13px;gap:8px}.figEntry b{font-size:16px}.figEntry strong{font-size:13px}.figTitle{gap:6px}.figExplain,.figRef{padding:17px}}
+
 </style>
 </head>
 <body>
@@ -444,13 +451,14 @@ function artwork(k){
  return `<svg viewBox="0 0 110 96" class="art" aria-hidden="true"><defs><linearGradient id="g${k}" x1=".1" y1="0" x2=".75" y2="1"><stop stop-color="#fff"/><stop offset=".39" stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity=".18"/></linearGradient></defs>${shapes[k]}</svg>`;
 }
 </script>
+<script src="figures.js"></script>
 <script>'use strict';
 const $=s=>document.querySelector(s);
 const main=$('main'), title='Trace-origin · 数学建模资源库';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon=(k,w=18)=>`<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg>`;
 const groups=['papers','problems','strategies','guides'];
-const names={home:'首页',papers:'论文库',problems:'题目库',strategies:'解题思路',guides:'写作指南',about:'关于我们',saved:'我的收藏',search:'全站搜索'};
+const names={home:'首页',papers:'论文库',problems:'题目库',strategies:'解题思路',guides:'写作指南',figures:'学术绘图库',about:'关于我们',saved:'我的收藏',search:'全站搜索'};
 const glyphs=['FileText','Layers3','Compass','BookOpenText'];
 const letters=['A','B','C','D','E'], tones=['#598fff','#a284ff','#30d3c0','#f8b75d','#ef7b9a'];
 const all=groups.flatMap(kind=>DATA[kind].map(d=>{
@@ -458,6 +466,8 @@ const all=groups.flatMap(kind=>DATA[kind].map(d=>{
   const words=[id,d.title,d.desc,d.year&&d.year+'年'+letter+'题',letter+'题',d.contest_name,names[kind],d.models,d.algorithms,d.tools,d.problem_type,d.md,...Object.values(d._sections||{})];
   return {...d,id,kind,letter,key:kind+'/'+id,words:norm(words.join(' '))};
 }));
+const figures=(typeof figureData==='undefined'?[]:figureData).map(d=>({...d,key:'figures/'+d.id,kind:'figures',words:norm([d.title,d.id,d.group,d.problem,d.part,d.question,d.journal,d.yearPub,d.paper,d.how,d.read,d.source,d.tags,'学术绘图库'].join(' '))})).sort((a,b)=>Number(+b.id>20)-Number(+a.id>20));
+all.push(...figures);
 const items=new Map(all.map(d=>[d.key,d]));
 const papers=all.filter(d=>d.kind==='papers');
 const count=(list,f)=>{const r=new Map();for(let x of list)for(let v of new Set([f(x)].flat().filter(Boolean)))r.set(v,(r.get(v)||0)+1);return [...r].sort((a,b)=>b[1]-a[1]);};
@@ -482,7 +492,7 @@ const colors=l=>`--tone:${tones[letters.indexOf(l)]||tones[0]}`;
 function header(){
  document.documentElement.dataset.theme=light?'light':'dark';
  $('header').innerHTML=`<div class="wrap head">${link('home',brand+'<b>Trace-origin</b>','logo')}
- <nav id="nav" aria-label="栏目">${['home',...groups,'about'].map(p=>`<a href="#${p}" ${p===page?'aria-current="page"':''}>${names[p]}</a>`).join('')}</nav>
+ <nav id="nav" aria-label="栏目">${['home',...groups,'figures','about'].map(p=>`<a href="#${p}" ${p===page?'aria-current="page"':''}>${names[p]}</a>`).join('')}</nav>
  <div class="actions">${page!=='home'?link('search',icon('Search',20),'round navSearch',{},'搜索') :''}
  ${link('saved',icon('Bookmark',18)+'<span>我的收藏</span><i id="savedDot" '+(!saved.size?'hidden':'')+'></i>','savedLink'+(page==='saved'?' here':''),{},'我的收藏')}
  <button class="round" data-btn="theme" aria-label="切换为${light?'深':'浅'}色主题">${icon(light?'Moon':'Sun',20)}</button>
@@ -490,10 +500,10 @@ function header(){
 }
 function bottom(){
  const badges=location.hostname==='1816943365-coder.github.io'&&location.pathname.toLowerCase().startsWith('/trace-origin/')?['total','total_unique'].map((v,i)=>`<a href="https://hits.sh/1816943365-coder.github.io/-/" target="_blank" rel="noopener"><img loading="lazy" alt="${i?'访客':'访问量'}" height="20" src="https://hits.sh/1816943365-coder.github.io/-.svg?view=${v}&style=flat-square&label=${i?'访客':'访问量'}&color=${i?'00ad95':'4d9fff'}"></a>`).join(''):'';
- $('footer').innerHTML=`<div class="wrap foot"><div>© 2026 Trace-origin 追溯本源 <span>v2.0</span></div><div>${badges}</div><div>${link('about','团队与版权说明')}<a href="licenses.txt">开源许可</a></div></div>`;
+ $('footer').innerHTML=`<div class="wrap foot"><div>© 2026 Trace-origin 追溯本源 <span>v2.1</span></div><div>${badges}</div><div>${link('about','团队与版权说明')}<a href="licenses.txt">开源许可</a></div></div>`;
  $('#top').innerHTML=icon('ArrowUp');
 }
-function searchBox(hint='搜索论文、赛题、模型或写作指南',top=false){
+function searchBox(hint='搜索论文、赛题、模型、图表或指南',top=false){
  return `<form role="search" class="search ${top?'primary':''}">${icon('Search',22)}<input type="search" name="q" aria-label="${hint}" placeholder="${hint}" value="${esc(params.q)}" autocomplete="off" maxlength="140"><button type="submit" class="blue">搜索</button></form>`;
 }
 function popular(){return `<div class="popular">热门搜索${['遗传算法','板凳龙','时间序列','摘要模板'].map(q=>link('search',q,'',{q})).join('')}</div>`}
@@ -510,6 +520,7 @@ function home(){
  </div></section>
  <div class="wrap home">
  <section class="shortcuts" aria-label="资源入口">${groups.map((p,i)=>link(p,`<div><h2>${names[p]}${icon('ArrowUpRight',17)}</h2><p>${DATA[p].length} ${['篇优秀论文解析','道历年赛题','类通用解法','份实用指南'][i]}</p></div>${artwork(i)}`,'quick t'+i)).join('')}</section>
+ <a href="#figures" class="figEntry">${icon('ChartNoAxesCombined',24)}<b>学术绘图库</b><span>按建模问题选图，查阅论文原图与国赛示例</span><strong>浏览 ${figures.length} 种图表 ↗</strong></a>
  <section><div class="sectionHead"><h2>${icon('ChartNoAxesCombined',24)}资源概览</h2>${link('papers','全部论文 '+icon('ArrowRight',16),'mutedLink')}</div>
  <div class="charts">
  <section class="panel"><h3>历年收录<span>共 ${years.length} 个年份</span></h3>${bars()}</section>
@@ -579,6 +590,7 @@ function strategyRow(d){
  <ol>${steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>${bookmark(d)}</article>`;
 }
 function row(d){
+ if(d.kind==='figures')return figureRow(d);
  if(d.kind==='strategies')return strategyRow(d);
  const guide=d.kind==='guides';
  const pos=DATA.guides.findIndex(g=>g.name===d.id);
@@ -602,7 +614,7 @@ function listing(){
  const hint={papers:'搜索论文标题、模型、算法或正文',problems:'搜索赛题、年份或知识点',guides:'搜索写作方法、格式或示例',strategies:'搜索题型与解题步骤',saved:'搜索已收藏的资料'};
  return `<div class="wrap sub">${backLink('home')}<div class="pageHead"><h1>${names[page]}</h1>${searchBox(hint[page])}</div>
  ${global&&!terms.length?popular():''}
- ${global||fav?`<div class="segments">${['',...groups].map(k=>link(page,(names[k]||'全部')+' '+list.filter(d=>!k||d.kind===k).length,(!k&&!params.group)||k===params.group?'sel':'',{...params,group:k,limit:null})).join('')}</div>`:''}
+ ${global||fav?`<div class="segments">${['',...groups,'figures'].map(k=>link(page,(names[k]||'全部')+' '+list.filter(d=>!k||d.kind===k).length,(!k&&!params.group)||k===params.group?'sel':'',{...params,group:k,limit:null})).join('')}</div>`:''}
  <div class="${lib?'layout':''}">${lib?filters(base):''}
  <div class="listArea"><div class="resultHead"><span>共 <b>${results.length}</b> 条${terms.length?'匹配结果':'资料'}</span>
  ${lib?' <button class="filterToggle minor" data-btn="toggleFilters">'+icon('SlidersHorizontal',16)+'筛选</button>':''}
@@ -649,6 +661,7 @@ function reader(d){
  <h1>${esc(d.title)}</h1>
  <div class="readActions">${downloads(d)}${bookmark(d)}<button class="minor" data-btn="fold">展开全部</button></div>
  ${d.models?`<div class="tags">${(d.problem_type||[]).map(t=>link(d.kind,esc(t),'',{type:t})).join('')}${d.models.map(m=>link(d.kind,esc(m),'',{model:m})).join('')}</div>`:''}
+ ${d.year&&figures.some(f=>f.problem.startsWith(d.year+' '+d.letter+' '))?link('figures','查看本题绘图示例 '+icon('ArrowUpRight',16),'minor',{q:d.year+''+d.letter}):''}
  ${d.kind==='papers'?'<p class="note">本文为论文解析。引用数据、表格和公式前，请核对原论文。</p>':''}</div>
  <div class="layout reading"><aside class="panel toc"><h3>${icon('ListOrdered')}章节目录</h3>${sections.map(([h],i)=>`<button data-sec="${i}">${esc(h)}</button>`).join('')}</aside>
  <div><div class="article panel">${sections.map(([h,text],i)=>`<details id="sec${i}" ${i===0?'open':''}><summary><small>${String(i+1).padStart(2,'0')}</small><b>${esc(h)}</b>${icon('ChevronDown',20)}</summary><div class="prose">${markdown(text)}</div></details>`).join('')}</div>
@@ -664,6 +677,41 @@ function about(){
  <h2 class="moreTitle">更新记录</h2>${news()}<h2 class="moreTitle">版权说明</h2><p class="story">${esc(disclaimer.text)} <a href="${esc(disclaimer.url)}" rel="noopener" target="_blank">${esc(disclaimer.source)} ${icon('ExternalLink',14)}</a></p></div>`;
 }
 history.scrollRestoration='manual';
+function figureRow(d){
+ return `<article class="panel row figrow"><div class="meta">学术绘图库　/　${esc(d.group)}　·　${esc(d.problem)}</div><h2>${entry(d,esc(d.title))}</h2><p>${esc(d.question)}</p>${bookmark(d)}</article>`;
+}
+function figCard(d){
+ return `<article class="panel figCard"><div class="figMeta"><span>${d.id}　${d.group}</span>${bookmark(d)}</div>${entry(d,`<div class="figView">${d.svg}</div><h2>${esc(d.title)} ${icon('ArrowUpRight',17)}</h2><p>${esc(d.question)}</p><small>${esc(d.problem)}　·　${esc(d.part)}</small>`)} </article>`
+}
+function gallery(){
+ const terms=norm(params.q||'')?(params.q||'').split(/\s+/).map(norm):[];
+ const pool=figures.filter(d=>terms.every(t=>d.words.includes(t)));
+ const filters=['全部','本次新增',...new Set(figures.map(d=>d.group))];
+ const select=(k,d)=>k==='全部'||(k==='本次新增'?Number(d.id)>20:d.group===k);
+ const list=pool.filter(d=>select(params.cat||'全部',d));
+ return `<div class="wrap sub">${backLink('home')}<div class="pageHead"><h1>学术绘图库</h1>${searchBox('搜索图名、题号、模型或期刊')}</div>
+ <p class="figSub">选择想回答的问题，查看画法、国赛示例和原论文图号。图表均为模拟演示，可下载 SVG 和 CSV。</p>
+ <div class="segments">${filters.map(k=>link('figures',k+' '+pool.filter(d=>select(k,d)).length,(params.cat||'全部')===k?'sel':'',{q:params.q,cat:k==='全部'?'':k})).join('')}${params.q?link('figures','清除搜索','',{cat:params.cat}):''}</div>
+ ${list.length?'<div class="figGrid">'+list.map(figCard).join('')+'</div>':'<div class="panel empty">没有匹配的图表　'+link('figures','查看全部','minor')+'</div>'}</div>`;
+}
+function figureReader(d){
+ const [year,letter]=d.problem.split(' '),related=all.filter(x=>['papers','problems'].includes(x.kind)&&String(x.year)===year&&x.letter===letter);
+ return `<div class="wrap sub">${backLink('figures')}
+ <div class="figTitle"><h1>${esc(d.title)}</h1>${bookmark(d)}${link('figures','全部图表','minor')}</div>
+ <div class="figDetail"><div><div class="figView">${d.svg}</div>
+ <div class="readActions"><button class="minor" data-fig="svg">下载 SVG 矢量图</button><button class="minor" data-fig="csv">下载 CSV 数据</button></div>
+ <p class="figSub">示意图和数据均为模拟示例。用于论文时请以自己的模型结果重新绘制。</p>
+ <div class="figRef panel"><b>${esc(d.journal)} · ${d.yearPub} · ${esc(d.fig)}</b><p>${esc(d.source)}</p><a target="_blank" rel="noopener noreferrer" href="${esc(d.link)}">${esc(d.paper)} ↗</a></div></div>
+ <section class="panel figExplain"><span>${d.id} / ${esc(d.group)}　·　${esc(d.problem)}</span><h2>${esc(d.question)}</h2>
+ ${[['推荐章节',d.part],['怎么画',d.how],['怎么读',d.read],['注意事项',d.caution]].map(([k,v])=>'<h3>'+k+'</h3><p>'+esc(v)+'</p>').join('')}
+ <div class="segments">${link('figures','同类图表','',{cat:d.group})}${link('figures','同题示例','',{q:year+letter})}</div></section></div>
+ ${related.length?'<h2 class="moreTitle">站内相关资料</h2><div class="panel picks">'+related.slice(0,4).map(x=>entry(x,esc(x.title))).join('')+'</div>':''}</div>`
+}
+function downloadFigure(d,fmt){
+ const svg=fmt==='svg',a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([svg?d.svg:'\uFEFF'+d.csv],{type:svg?'image/svg+xml;charset=utf-8':'text/csv;charset=utf-8'}));
+ a.download=d.id+'-'+d.title+'-模拟.'+fmt;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
 function render(y=0){
  const [route,query]=location.hash.slice(1).split('?');
  page=Object.hasOwn(names,route)?route:'home';
@@ -673,9 +721,9 @@ function render(y=0){
  current=items.get(page+'/'+params.id);
  header();
  document.title=(current?.title||names[page])+' · '+title;
- main.innerHTML=current?reader(current):page==='home'?home():page==='about'?about():listing();
+ main.innerHTML=page==='figures'?(current?figureReader(current):gallery()):current?reader(current):page==='home'?home():page==='about'?about():listing();
  main.focus({preventScroll:true});
- if(current&&history.state?.expanded){
+ if(current&&page!=='figures'&&history.state?.expanded){
   for(const el of document.querySelectorAll('.article details'))el.open=history.state.expanded.includes(el.id);
   $('[data-btn=fold]').textContent=$('.article details:not([open])')?'展开全部':'收起全部';
  }
@@ -713,6 +761,7 @@ document.addEventListener('click',e=>{
   if(el.hasAttribute('data-back')){history.back();return}
   navigate(h);return;
  }
+ if(el.dataset.fig&&current?.kind==='figures'){downloadFigure(current,el.dataset.fig);return}
  if(el.dataset.book){
   const k=el.dataset.book;
   if(saved.has(k))saved.delete(k);else saved.add(k);
