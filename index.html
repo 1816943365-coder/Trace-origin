@@ -489,7 +489,7 @@ function header(){
  <button id="menu" class="round" data-btn="menu" aria-controls="nav" aria-expanded="false" aria-label="菜单">${icon('Menu',23)}</button></div></div>`;
 }
 function bottom(){
- const badges=location.hostname==='1816943365-coder.github.io'&&location.pathname.startsWith('/-/')?['total','total_unique'].map((v,i)=>`<a href="https://hits.sh/1816943365-coder.github.io/-/" target="_blank" rel="noopener"><img loading="lazy" alt="${i?'访客':'访问量'}" height="20" src="https://hits.sh/1816943365-coder.github.io/-.svg?view=${v}&style=flat-square&label=${i?'访客':'访问量'}&color=${i?'00ad95':'4d9fff'}"></a>`).join(''):'';
+ const badges=location.hostname==='1816943365-coder.github.io'&&location.pathname.toLowerCase().startsWith('/trace-origin/')?['total','total_unique'].map((v,i)=>`<a href="https://hits.sh/1816943365-coder.github.io/-/" target="_blank" rel="noopener"><img loading="lazy" alt="${i?'访客':'访问量'}" height="20" src="https://hits.sh/1816943365-coder.github.io/-.svg?view=${v}&style=flat-square&label=${i?'访客':'访问量'}&color=${i?'00ad95':'4d9fff'}"></a>`).join(''):'';
  $('footer').innerHTML=`<div class="wrap foot"><div>© 2026 Trace-origin 追溯本源 <span>v2.0</span></div><div>${badges}</div><div>${link('about','团队与版权说明')}<a href="licenses.txt">开源许可</a></div></div>`;
  $('#top').innerHTML=icon('ArrowUp');
 }
