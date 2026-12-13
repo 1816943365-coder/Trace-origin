@@ -1,0 +1,34 @@
+name: Publish Trace-origin v3.5
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-v35.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: release-v35
+jobs:
+  publish:
+    if: github.repository == '1816943365-coder/Trace-origin' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Publish the reviewed HTML and example CSV
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if gh release view v3.5 >/dev/null 2>&1; then exit 0; fi
+          read_file() {
+            gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/contents/$1?ref=$GITHUB_SHA" > "$2"
+            test -s "$2"
+          }
+          read_file index.html Trace-origin-v3.5.html
+          read_file docs/transport.csv transport.csv
+          read_file releases/v3.5.md notes.md
+          grep -q '<span>V3.5</span>' Trace-origin-v3.5.html
+          grep -q 'DeepSeek 看图选图' Trace-origin-v3.5.html
+          gh release create v3.5 Trace-origin-v3.5.html transport.csv --target "$GITHUB_SHA" --title 'V3.5 · DeepSeek 看图选图' --notes-file notes.md
