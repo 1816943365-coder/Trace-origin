@@ -1505,15 +1505,22 @@ function rxPlot(s,t,d){
  const line=(x,y,a,b,c=grid,w=1,dash='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+a+'" y2="'+b+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+(dash||'none')+'"/>';
  const dot=(x,y,r,c,o=1)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" opacity="'+o+'"/>';
  const path=(a,c,w=3,dash='')=>'<path d="'+a+'" stroke="'+c+'" fill="none" stroke-width="'+w+'" stroke-linejoin="round" stroke-dasharray="'+(dash||'none')+'"/>';
- const ext=(a,zero=false)=>{let l=Math.min(...a),h=Math.max(...a);if(zero){l=Math.min(0,l);h=Math.max(0,h)}let p=(h-l||Math.abs(h)||1)*.09;return [zero&&l===0?0:l-p,zero&&h===0&&l!==h?0:h+p]};
+ const ext=(a,zero=false)=>{
+ let l=Math.min(...a),h=Math.max(...a);if(zero){l=Math.min(0,l);h=Math.max(0,h)}
+ const p=(h-l||Math.abs(h)||1)*.079;
+ const low=zero&&l===0?0:l-p,high=zero&&h===0&&l!==h?0:h+p;
+ const step=(high-low)/5,base=10**Math.floor(Math.log10(step)),round=base*([1,1.5,2,2.5,3,4,5,6,8,10].find(v=>v>=step/base)||10);
+ const first=Math.floor(low/round),last=Math.ceil(high/round);
+ return [first*round,last*round,last-first]
+ };
  const scale=(x,y,a,b)=>v=>a+(v-x)/(y-x||1)*(b-a);
- const ticks=(l,h,fn,steps=4)=>Array.from({length:steps+1},(_,i)=>fn(l+(h-l)*i/steps,i)).join('');
+ const ticks=(l,h,fn,steps=4)=>Array.from({length:steps+1},(_,i)=>{let v=l+(h-l)*i/steps;return fn(Math.abs(v)<Math.max(Math.abs(l),Math.abs(h))*1e-12?0:v,i)}).join('');
  const dash=i=>s.pal!==3?'':['','9 4','3 3','10 4 2 4','2 6','12 6','6 3','1 2'][i];
  const L=94,R=678,B=352,W=R-L,T=96,H=B-T;
  const xIndex=i=>L+i*W/(n-1),xs=(f,l=8)=>labels.map((v,i)=>i%Math.ceil(n/l)===0?tag(f(i),B+23,cut(v,5),13):'').join('');
  function axes(a,b,zero=false){
- const [lo,hi]=ext(a,zero),y=scale(lo,hi,B,T);
- svg+=ticks(lo,hi,v=>line(L,y(v),R,y(v))+tag(L-11,y(v)+5,format(v),13,'end',muted));
+ const [lo,hi,count]=ext(a,zero),y=scale(lo,hi,B,T);
+ svg+=ticks(lo,hi,v=>line(L,y(v),R,y(v))+tag(L-11,y(v)+5,format(v),13,'end',muted),count);
  if(b)svg+=tag(L,T-14,cut(b,21),13,'start',muted,600);
  if(lo<=0&&hi>=0)svg+=line(L,y(0),R,y(0),'#94a4b2',1.4);
  return y
@@ -1522,8 +1529,8 @@ function rxPlot(s,t,d){
  let svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 432" width="720" height="432" role="img" aria-label="'+esc(name)+'" font-family="Arial, Microsoft YaHei, sans-serif"><title>'+esc(name)+'</title>'+rect(0,0,720,432,'#ffffff')+tag(32,34,cut(name,28),20,'start',ink,700);
  if(['bar','lolly','dot','ratio'].includes(t)){
  const ratio=t==='ratio',sum=ys.reduce((a,b)=>a+b,0),vs=ratio?ys.map(v=>100*v/sum):ys;
- const [lo,hi]=ext(vs,t!=='dot'),x=scale(lo,hi,155,607),ht=300/n,z=t==='dot'?155:x(0);
- svg+=ticks(lo,hi,v=>line(x(v),64,x(v),368)+tag(x(v),388,format(v)+(ratio?'%':''),12,'middle',muted));
+ const [lo,hi,count]=ext(vs,t!=='dot'),x=scale(lo,hi,155,607),ht=300/n,z=t==='dot'?155:x(0);
+ svg+=ticks(lo,hi,v=>line(x(v),64,x(v),368)+tag(x(v),388,format(v)+(ratio?'%':''),12,'middle',muted),count);
  if(t!=='dot')svg+=line(z,63,z,368,'#9baaba');
  vs.forEach((a,i)=>{const y=65+ht*(i+.5),hh=Math.min(31,ht*.56),to=x(a),c=a<0?orange:blue;
  svg+=tag(138,y+5,cut(labels[i],9),14,'end');
@@ -1588,8 +1595,8 @@ function rxPlot(s,t,d){
  }
  svg+=ticks(lo,hi,v=>tag(x(v),375,format(v),13))+tag((L+R)/2,405,cut(t==='ecdf'&&k>1?'观测值':unit,28))
  }else if(['scatter','fitted','path','bins'].includes(t)){
- const a=labels.map(Number),[lo,hi]=ext(a),x=scale(lo,hi,L,R),y=axes(ys,unit);
- svg+=ticks(lo,hi,v=>tag(x(v),375,format(v),13))+tag((L+R)/2,408,cut(cols[0],30));
+ const a=labels.map(Number),[lo,hi,count]=ext(a),x=scale(lo,hi,L,R),y=axes(ys,unit);
+ svg+=ticks(lo,hi,v=>tag(x(v),375,format(v),13),count)+tag((L+R)/2,408,cut(cols[0],30));
  if(t==='bins'){
  const b=Array(48).fill(0);
  a.forEach((v,i)=>b[Math.max(0,Math.min(5,Math.floor((y(ys[i])-T)/H*6)))*8+Math.floor((x(v)-L)/W*8)]++);
@@ -1679,7 +1686,12 @@ function rxPanel(){
  <div class="rxStatus" role="status">${esc(rx.message)}</div></div>
  <div class="rxResults" id="rxResults">${rxPreview()}</div></div></div>`
 }
-function rxRender(){if(page==='remix')main.innerHTML=rxPanel()}
+function rxRender(){
+ if(page!=='remix')return;
+ const top=$('.rxControls')?.scrollTop||0;
+ main.innerHTML=rxPanel();
+ const panel=$('.rxControls');if(panel)panel.scrollTop=top
+}
 function rxUpdate(){
  const el=$('#rxResults');if(el)el.innerHTML=rxPreview()
 }
